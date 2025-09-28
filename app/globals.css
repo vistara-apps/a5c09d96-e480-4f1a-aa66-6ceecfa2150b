@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Finance Theme - Professional Wall Street meets Crypto */
+  --color-bg: #0a0e1a;
+  --color-fg: #f8fafc;
+  --color-accent: #ffd700;
+  --color-primary: #1e40af;
+  --color-surface: #1e293b;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  
+  /* CELO Theme */
+  --celo-bg: #000000;
+  --celo-fg: #ffffff;
+  --celo-accent: #fbcc5c;
+  --celo-primary: #35d07f;
+  --celo-surface: #1a1a1a;
+  --celo-text-primary: #ffffff;
+  --celo-text-secondary: #cccccc;
+  
+  /* SOLANA Theme */
+  --solana-bg: #1a0d2e;
+  --solana-fg: #ffffff;
+  --solana-accent: #dc1fff;
+  --solana-primary: #9945ff;
+  --solana-surface: #2d1b4e;
+  --solana-text-primary: #ffffff;
+  --solana-text-secondary: #c4b5fd;
+  
+  /* BASE Theme */
+  --base-bg: #0052ff;
+  --base-fg: #ffffff;
+  --base-accent: #0052ff;
+  --base-primary: #0052ff;
+  --base-surface: #1e40af;
+  --base-text-primary: #ffffff;
+  --base-text-secondary: #e2e8f0;
+  
+  /* COINBASE Theme */
+  --coinbase-bg: #0d1421;
+  --coinbase-fg: #ffffff;
+  --coinbase-accent: #0052ff;
+  --coinbase-primary: #0052ff;
+  --coinbase-surface: #1e293b;
+  --coinbase-text-primary: #ffffff;
+  --coinbase-text-secondary: #94a3b8;
+}
+
+[data-theme="celo"] {
+  --color-bg: var(--celo-bg);
+  --color-fg: var(--celo-fg);
+  --color-accent: var(--celo-accent);
+  --color-primary: var(--celo-primary);
+  --color-surface: var(--celo-surface);
+  --color-text-primary: var(--celo-text-primary);
+  --color-text-secondary: var(--celo-text-secondary);
+}
+
+[data-theme="solana"] {
+  --color-bg: var(--solana-bg);
+  --color-fg: var(--solana-fg);
+  --color-accent: var(--solana-accent);
+  --color-primary: var(--solana-primary);
+  --color-surface: var(--solana-surface);
+  --color-text-primary: var(--solana-text-primary);
+  --color-text-secondary: var(--solana-text-secondary);
+}
+
+[data-theme="base"] {
+  --color-bg: var(--base-bg);
+  --color-fg: var(--base-fg);
+  --color-accent: var(--base-accent);
+  --color-primary: var(--base-primary);
+  --color-surface: var(--base-surface);
+  --color-text-primary: var(--base-text-primary);
+  --color-text-secondary: var(--base-text-secondary);
+}
+
+[data-theme="coinbase"] {
+  --color-bg: var(--coinbase-bg);
+  --color-fg: var(--coinbase-fg);
+  --color-accent: var(--coinbase-accent);
+  --color-primary: var(--coinbase-primary);
+  --color-surface: var(--coinbase-surface);
+  --color-text-primary: var(--coinbase-text-primary);
+  --color-text-secondary: var(--coinbase-text-secondary);
+}
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  
+  body {
+    @apply bg-bg text-fg font-medium;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    background: linear-gradient(135deg, var(--color-bg) 0%, #1e293b 100%);
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-surface bg-opacity-80 backdrop-blur-sm border border-white border-opacity-10 rounded-xl;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .btn-primary {
+    @apply bg-gradient-to-r from-accent to-primary text-bg px-6 py-3 rounded-lg font-bold hover:from-primary hover:to-accent transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105;
+  }
+  
+  .btn-secondary {
+    @apply bg-surface text-text-primary border border-accent border-opacity-30 px-6 py-3 rounded-lg font-medium hover:bg-accent hover:bg-opacity-10 transition-all duration-300;
+  }
+  
+  .metric-card {
+    @apply glass-card p-6 hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105;
+  }
+  
+  .spin-wheel-container {
+    @apply relative w-80 h-80 mx-auto;
+  }
+  
+  .spin-wheel {
+    @apply w-full h-full rounded-full border-8 border-accent shadow-2xl;
+    background: conic-gradient(
+      from 0deg,
+      #ff6b6b 0deg 30deg,
+      #4ecdc4 30deg 60deg,
+      #45b7d1 60deg 90deg,
+      #96ceb4 90deg 120deg,
+      #feca57 120deg 150deg,
+      #ff9ff3 150deg 180deg,
+      #54a0ff 180deg 210deg,
+      #5f27cd 210deg 240deg,
+      #00d2d3 240deg 270deg,
+      #ff9f43 270deg 300deg,
+      #ee5a24 300deg 330deg,
+      #0abde3 330deg 360deg
+    );
+  }
+  
+  .spin-wheel-pointer {
+    @apply absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-2 w-0 h-0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 30px solid var(--color-accent);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  }
+  
+  .tip-card {
+    @apply glass-card p-6 rounded-xl animate-bounce-in;
+  }
+  
+  .reward-notification {
+    @apply glass-card p-4 rounded-lg animate-slide-up;
+  }
+  
+  .streak-counter {
+    @apply flex items-center space-x-2 glass-card px-4 py-2 rounded-full;
+  }
+}
