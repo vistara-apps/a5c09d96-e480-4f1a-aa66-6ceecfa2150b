@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "Daily Dose Of Awesome",
+    "subtitle": "Built with Zara",
+    "description": "Daily Dose Of Awesome is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app",
+    "splashImageUrl": "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app/image.png",
+    "tagline": "Daily Dose Of Awesome",
+    "screenshotUrls": [
+      "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app/screenshot.png",
+      "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://a5c09d96e4804f1aaa666ceecfa2150b-vp0n.vercel.app/api/webhook"
+  }
+}

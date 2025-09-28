@@ -1,0 +1,14 @@
+{
+  "name": "Daily Dose Of Awesome",
+  "description": "Daily Dose Of Awesome is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://a5c09d96-e480-4f1a-aa66-6ceecfa2150b.vercel.app",
+  "properties": {
+    "app": {
+      "name": "Daily Dose Of Awesome",
+      "description": "Daily Dose Of Awesome is a Base Mini App built with Zara.",
+      "url": "https://a5c09d96-e480-4f1a-aa66-6ceecfa2150b.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}
