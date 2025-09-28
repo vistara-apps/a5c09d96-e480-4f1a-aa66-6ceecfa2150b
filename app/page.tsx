@@ -9,8 +9,7 @@ import { TipCard } from './components/TipCard';
 import { RewardNotification } from './components/RewardNotification';
 import { StreakCounter } from './components/StreakCounter';
 import { User, SpinResult } from '@/lib/types';
-import { canSpinToday, calculateStreak, generateId } from '@/lib/utils';
-import { getRandomTip, getRandomReward } from '@/lib/data';
+import { canSpinToday } from '@/lib/utils';
 
 export default function HomePage() {
   const { address } = useAccount();
@@ -18,32 +17,50 @@ export default function HomePage() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinResult, setSpinResult] = useState<SpinResult | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Initialize or load user data
   useEffect(() => {
-    if (address) {
-      const savedUser = localStorage.getItem(`user_${address}`);
-      if (savedUser) {
-        const userData = JSON.parse(savedUser);
-        setUser({
-          ...userData,
-          lastSpinDate: userData.lastSpinDate ? new Date(userData.lastSpinDate) : undefined,
-          createdAt: new Date(userData.createdAt),
-        });
-      } else {
-        // Create new user
-        const newUser: User = {
-          userId: generateId(),
-          displayName: address.slice(0, 6) + '...' + address.slice(-4),
-          createdAt: new Date(),
-          streakCount: 0,
-          totalPoints: 0,
-          linkedWalletAddress: address,
-        };
-        setUser(newUser);
-        localStorage.setItem(`user_${address}`, JSON.stringify(newUser));
+    const loadUser = async () => {
+      if (address) {
+        try {
+          // Try to get existing user
+          const response = await fetch(`/api/users?userId=${address}`);
+          if (response.ok) {
+            const userData = await response.json();
+            setUser({
+              ...userData,
+              lastSpinDate: userData.lastSpinDate ? new Date(userData.lastSpinDate) : undefined,
+              createdAt: new Date(userData.createdAt),
+            });
+          } else {
+            // Create new user
+            const createResponse = await fetch('/api/users', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                displayName: address.slice(0, 6) + '...' + address.slice(-4),
+                linkedWalletAddress: address,
+              }),
+            });
+
+            if (createResponse.ok) {
+              const newUser = await createResponse.json();
+              setUser({
+                ...newUser,
+                lastSpinDate: newUser.lastSpinDate ? new Date(newUser.lastSpinDate) : undefined,
+                createdAt: new Date(newUser.createdAt),
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error loading user:', error);
+        }
       }
-    }
+      setLoading(false);
+    };
+
+    loadUser();
   }, [address]);
 
   const handleSpin = async () => {
@@ -52,53 +69,56 @@ export default function HomePage() {
     setIsSpinning(true);
     setShowResult(false);
 
-    // Simulate spin duration
-    setTimeout(() => {
-      const tip = getRandomTip();
-      const rewardTemplate = getRandomReward();
-      const newStreak = calculateStreak(user, new Date());
-      
-      const reward = {
-        ...rewardTemplate,
-        rewardId: generateId(),
-        userId: user.userId,
-        createdAt: new Date(),
-      };
+    try {
+      const response = await fetch('/api/spins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.userId }),
+      });
 
-      // Bonus points for streaks
-      let bonusPoints = 0;
-      if (reward.type === 'points') {
-        bonusPoints = Math.floor(newStreak * 50); // 50 bonus points per streak day
-        reward.value = (reward.value as number) + bonusPoints;
+      if (response.ok) {
+        const result = await response.json();
+        setSpinResult(result);
+
+        // Update local user state
+        setUser(prev => prev ? {
+          ...prev,
+          lastSpinDate: new Date(),
+          streakCount: result.newStreak,
+          totalPoints: result.totalPoints,
+        } : null);
+
+        setIsSpinning(false);
+        setShowResult(true);
+      } else {
+        const error = await response.json();
+        console.error('Spin failed:', error);
+        setIsSpinning(false);
+        // Handle error (show toast, etc.)
       }
-
-      const newTotalPoints = user.totalPoints + (reward.type === 'points' ? reward.value as number : 50);
-
-      const result: SpinResult = {
-        tip,
-        reward,
-        newStreak,
-        totalPoints: newTotalPoints,
-      };
-
-      // Update user data
-      const updatedUser: User = {
-        ...user,
-        lastSpinDate: new Date(),
-        streakCount: newStreak,
-        totalPoints: newTotalPoints,
-      };
-
-      setUser(updatedUser);
-      setSpinResult(result);
-      localStorage.setItem(`user_${address}`, JSON.stringify(updatedUser));
-      
+    } catch (error) {
+      console.error('Error spinning:', error);
       setIsSpinning(false);
-      setShowResult(true);
-    }, 3000);
+      // Handle error (show toast, etc.)
+    }
   };
 
   const canSpin = user ? canSpinToday(user) : false;
+
+  if (loading) {
+    return (
+      <AppShell>
+        <AuthGate>
+          <div className="max-w-4xl mx-auto space-y-8">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+              <p className="text-text-secondary mt-4">Loading your awesome experience...</p>
+            </div>
+          </div>
+        </AuthGate>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
@@ -106,8 +126,8 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto space-y-8">
           {/* User Stats */}
           {user && (
-            <StreakCounter 
-              streak={user.streakCount} 
+            <StreakCounter
+              streak={user.streakCount}
               totalPoints={user.totalPoints}
             />
           )}
@@ -136,7 +156,7 @@ export default function HomePage() {
                 Ready for your daily dose of awesome?
               </h2>
               <p className="text-text-secondary text-lg">
-                Spin the wheel to discover a valuable insight and earn rewards. 
+                Spin the wheel to discover a valuable insight and earn rewards.
                 Build your streak by coming back every day!
               </p>
             </div>
